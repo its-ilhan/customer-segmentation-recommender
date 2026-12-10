@@ -1,0 +1,34 @@
+product_id,category,name,tier,price,on_deal
+P001,Wines,House Red Table Wine,budget,8.99,True
+P002,Wines,Sauvignon Blanc 750ml,budget,11.5,False
+P003,Wines,Chianti Classico,mid,19.99,False
+P004,Wines,Rioja Reserva,mid,24.0,True
+P005,Wines,Champagne Brut,premium,49.0,False
+P006,Wines,Bordeaux Grand Cru,premium,89.0,False
+P007,Wines,Wine Lover's Tasting Box (6),premium,65.0,True
+P008,Fruits,Seasonal Fruit Bag 2kg,budget,5.99,True
+P009,Fruits,Banana Bunch,budget,1.99,False
+P010,Fruits,Organic Berry Mix,mid,7.49,False
+P011,Fruits,Fresh Mango Box,mid,9.99,True
+P012,Fruits,Exotic Fruit Basket,premium,29.0,False
+P013,Meat,Chicken Breast Family Pack,budget,9.49,True
+P014,Meat,Beef Mince 1kg,budget,8.99,False
+P015,Meat,Pork Sausages,budget,5.49,True
+P016,Meat,Lamb Chops,mid,16.99,False
+P017,Meat,Ribeye Steak 2-Pack,premium,32.0,False
+P018,Meat,Wagyu Beef Box,premium,95.0,False
+P019,Fish,Canned Tuna 4-Pack,budget,4.99,True
+P020,Fish,Frozen Fish Fillets,budget,7.49,False
+P021,Fish,Fresh Salmon Fillet,mid,14.99,True
+P022,Fish,King Prawns 500g,mid,17.5,False
+P023,Fish,Smoked Salmon Platter,premium,34.0,False
+P024,Sweets,Chocolate Bar Multipack,budget,3.99,True
+P025,Sweets,Butter Cookies Tin,budget,6.49,False
+P026,Sweets,Assorted Macarons (12),mid,15.0,False
+P027,Sweets,Belgian Chocolate Box,mid,18.99,True
+P028,Sweets,Luxury Truffle Collection,premium,39.0,False
+P029,Gold,Gold-Plated Earrings,budget,24.99,True
+P030,Gold,Gold Chain Bracelet,mid,79.0,False
+P031,Gold,Gold Pendant Necklace,mid,129.0,True
+P032,Gold,18K Gold Ring,premium,349.0,False
+P033,Gold,Gold Watch,premium,899.0,False
