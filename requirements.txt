@@ -5,3 +5,7 @@ matplotlib
 seaborn
 joblib
 streamlit
+fastapi
+uvicorn
+httpx
+pytest
