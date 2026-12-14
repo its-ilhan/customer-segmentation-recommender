@@ -1,0 +1,235 @@
+{
+  "name": "Customer Recommendation Emails",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Customer recommendation emails\n\n1. **Settings**: change `test_inbox` and `from_email` to your address.\n2. Start your API with `--host 0.0.0.0`.\n3. Pick your SMTP credential in **Send email**.\n4. Click **Execute workflow**.\n\nTEST MODE: every email goes to `test_inbox`, never to customers.",
+        "height": 300,
+        "width": 420
+      },
+      "id": "15f6d27f-39fc-4321-b6af-2bc80d791e8d",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -180,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f5e41a34-6231-47a6-a721-45b96f31bf66",
+      "name": "Test run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        300,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "750ad44d-b9e9-4a0f-80d2-0109601ddbf8",
+      "name": "Every Monday 9am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        300,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "692eb5f0-d71f-4815-b24a-56b795c60a28",
+              "name": "api_base",
+              "value": "http://host.docker.internal:8000",
+              "type": "string"
+            },
+            {
+              "id": "264269b3-a1e7-4ddc-ae0f-ef99aaa37948",
+              "name": "batch_size",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "2c960746-675c-422c-b53c-208dd183d08f",
+              "name": "segment",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "901c63bb-9596-43c7-bfe2-2c7728d853d6",
+              "name": "test_inbox",
+              "value": "your.email@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "e49f1be8-e347-4ac5-b218-1933f092e75f",
+              "name": "from_email",
+              "value": "your.email@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ad386510-6a0e-4596-bf13-51f52a5b29e5",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        540,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.api_base }}/campaign?limit={{ $json.batch_size }}{{ $json.segment ? '&segment=' + encodeURIComponent($json.segment) : '' }}",
+        "options": {}
+      },
+      "id": "ba508480-1cdd-40f0-86ec-81d47e037493",
+      "name": "Get customers + picks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Runs once for EACH customer coming from the API.\n// $json = one customer: { first_name, email, segment, recommendations: [...] }\nconst settings = $('Settings').first().json;\nconst c = $json;\n\n// one table row per recommended product\nconst rows = c.recommendations.map(p => `\n  <tr>\n    <td style=\"padding:12px;border-bottom:1px solid #eee;\">\n      <strong>${p.name}</strong><br>\n      <span style=\"color:#666;font-size:13px;\">${p.reason}</span>\n    </td>\n    <td style=\"padding:12px;border-bottom:1px solid #eee;text-align:right;white-space:nowrap;\">\n      $${p.price.toFixed(2)}${p.on_sale ? '<br><span style=\"color:#c0392b;font-size:12px;\">On sale</span>' : ''}\n    </td>\n  </tr>`).join('');\n\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;\">\n  <h2 style=\"color:#2c3e50;\">Hi ${c.first_name}, we picked these for you</h2>\n  <p style=\"color:#555;\">Based on what you love shopping for, here are 3 products we think you'll enjoy.</p>\n  <table style=\"width:100%;border-collapse:collapse;\">${rows}</table>\n  <p style=\"color:#999;font-size:12px;margin-top:24px;\">\n    Segment: ${c.segment} | Customer #${c.customer_id}<br>\n    TEST MODE: this email was meant for ${c.email}\n  </p>\n</div>`;\n\nreturn {\n  json: {\n    to: settings.test_inbox,          // TEST MODE: everything goes to your inbox\n    intended_recipient: c.email,       // who it would go to in real life\n    customer_id: c.customer_id,\n    first_name: c.first_name,\n    segment: c.segment,\n    products: c.recommendations.map(p => p.name).join(', '),\n    subject: `[TEST] ${c.first_name}, 3 picks chosen just for you`,\n    html,\n  },\n};"
+      },
+      "id": "028ae07b-2d55-455b-a823-219bb3ab7e63",
+      "name": "Build email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1020,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Settings').first().json.from_email }}",
+        "toEmail": "={{ $json.to }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "2bea056b-0eed-45bf-a7cb-9558c5fc2f61",
+      "name": "Send email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Runs ONCE after all emails are sent, and makes one summary item.\nconst sent = $('Build email').all().map(i => ({\n  customer_id: i.json.customer_id,\n  name: i.json.first_name,\n  segment: i.json.segment,\n  meant_for: i.json.intended_recipient,\n  products: i.json.products,\n}));\n\nreturn [{\n  json: {\n    finished_at: new Date().toISOString(),\n    emails_sent: sent.length,\n    sent,\n  },\n}];"
+      },
+      "id": "919cc1b2-d306-4fa5-a403-c12a671df8ac",
+      "name": "Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Test run": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Monday 9am": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Get customers + picks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get customers + picks": {
+      "main": [
+        [
+          {
+            "node": "Build email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build email": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send email": {
+      "main": [
+        [
+          {
+            "node": "Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Dhaka"
+  },
+  "pinData": {}
+}
