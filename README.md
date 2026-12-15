@@ -1,6 +1,6 @@
 # Customer Segmentation & Product Recommender
 
-**[Live demo](https://your-app.streamlit.app)**
+**[Live demo](https://customer-segmentation-recommender-nqnr85uzr8pa9laylvionu.streamlit.app/)**
  
 An end-to-end ML project that **groups customers into segments with K-Means**, **recommends 3 products to each customer**, serves both through a **FastAPI** service, and **emails the recommendations automatically with n8n**.
  
